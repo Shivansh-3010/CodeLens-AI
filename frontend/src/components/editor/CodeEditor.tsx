@@ -2,12 +2,18 @@ import React, { useRef, useEffect } from 'react';
 import Editor, { type OnMount } from '@monaco-editor/react';
 import { useReviewStore } from '../../store/reviewStore';
 import { type ReviewIssueDto } from '../../api/review';
+import { useLiveReview } from '../../hooks/useLiveReview';
 
 export const CodeEditor: React.FC = () => {
-  const { currentCode, language, setCode, reviewResult } = useReviewStore();
+  const { currentCode, language, fileName, setCode, reviewResult, isLiveReviewEnabled, selectedProvider } = useReviewStore();
+  const { isConnected, liveReviewResult, triggerLiveReview } = useLiveReview();
+  
   const editorRef = useRef<any>(null);
   const monacoRef = useRef<any>(null);
   const decorationsRef = useRef<string[]>([]);
+  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const activeReviewResult = (isLiveReviewEnabled && liveReviewResult) ? liveReviewResult : reviewResult;
 
   const handleEditorDidMount: OnMount = (editor, monaco) => {
     editorRef.current = editor;
@@ -17,14 +23,28 @@ export const CodeEditor: React.FC = () => {
 
   useEffect(() => {
     applyDecorations();
-  }, [reviewResult]);
+  }, [activeReviewResult]);
 
+  const handleCodeChange = (value: string | undefined) => {
+    const newCode = value || '';
+    setCode(newCode);
+
+    if (isLiveReviewEnabled && isConnected) {
+      if (debounceTimerRef.current) {
+        clearTimeout(debounceTimerRef.current);
+      }
+      debounceTimerRef.current = setTimeout(() => {
+        // Trigger live STOMP review
+        triggerLiveReview(newCode, language, fileName, selectedProvider); 
+      }, 2500);
+    }
+  };
   const applyDecorations = () => {
     if (!editorRef.current || !monacoRef.current) return;
     const monaco = monacoRef.current;
     const editor = editorRef.current;
 
-    const issues = reviewResult?.issues || [];
+    const issues = activeReviewResult?.issues || [];
     const newDecorations = issues.map((issue: ReviewIssueDto) => {
       const start = issue.startLine || 1;
       const end = issue.endLine || start;
@@ -66,7 +86,7 @@ export const CodeEditor: React.FC = () => {
         width="100%"
         language={language === 'java' ? 'java' : language === 'typescript' ? 'typescript' : 'python'}
         value={currentCode}
-        onChange={(value) => setCode(value || '')}
+        onChange={handleCodeChange}
         theme="vs-dark"
         onMount={handleEditorDidMount}
         options={{

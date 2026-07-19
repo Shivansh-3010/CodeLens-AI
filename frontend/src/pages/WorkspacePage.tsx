@@ -22,11 +22,12 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = () => {
     setFileName,
     triggerReview,
     isReviewing,
+    selectedProvider,
+    setSelectedProvider,
   } = useReviewStore();
 
   const [explainIssue, setExplainIssue] = useState<ReviewIssueDto | null>(null);
   const [fixIssue, setFixIssue] = useState<ReviewIssueDto | null>(null);
-  const [selectedProvider, setSelectedProvider] = useState<string>('OLLAMA');
 
   // Test Case / Doc Generator State
   const [genModalTitle, setGenModalTitle] = useState<string>('');
@@ -109,6 +110,21 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = () => {
 
         <div className="flex items-center space-x-2">
           {/* Provider Selector */}
+          
+          {/* Live Review Toggle */}
+          <div className="flex items-center space-x-2 px-2 py-1 bg-surface border border-border rounded">
+            <span className="text-[10px] font-mono font-bold text-secondary uppercase tracking-wider">Live Review</span>
+            <label className="relative inline-flex items-center cursor-pointer">
+              <input 
+                type="checkbox" 
+                className="sr-only peer"
+                checked={useReviewStore.getState().isLiveReviewEnabled}
+                onChange={(e) => useReviewStore.setState({ isLiveReviewEnabled: e.target.checked })}
+              />
+              <div className="w-7 h-4 bg-surface-elevated border border-border peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-secondary peer-checked:after:bg-accent-purple after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-accent-purple/20"></div>
+            </label>
+          </div>
+
           <div className="flex items-center space-x-1.5 px-2 py-1 bg-background border border-border rounded text-xs text-secondary">
             <Cpu className="w-3.5 h-3.5 text-accent-blue" />
             <span className="text-[10px] font-mono uppercase">AI:</span>

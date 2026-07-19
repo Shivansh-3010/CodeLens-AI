@@ -6,6 +6,8 @@ interface ReviewState {
   language: string;
   fileName: string;
   isReviewing: boolean;
+  isLiveReviewEnabled: boolean;
+  selectedProvider: string;
   reviewResult: CodeReviewResponse | null;
   selectedIssue: ReviewIssueDto | null;
   history: CodeReviewResponse[];
@@ -15,6 +17,8 @@ interface ReviewState {
   setCode: (code: string) => void;
   setLanguage: (language: string) => void;
   setFileName: (fileName: string) => void;
+  setIsLiveReviewEnabled: (enabled: boolean) => void;
+  setSelectedProvider: (provider: string) => void;
   triggerReview: (overrideProvider?: string) => Promise<void>;
   selectIssue: (issue: ReviewIssueDto | null) => void;
   loadHistory: () => Promise<void>;
@@ -51,6 +55,8 @@ export const useReviewStore = create<ReviewState>((set, get) => ({
   language: 'java',
   fileName: 'UserService.java',
   isReviewing: false,
+  isLiveReviewEnabled: false,
+  selectedProvider: 'OLLAMA',
   reviewResult: null,
   selectedIssue: null,
   history: [],
@@ -59,6 +65,8 @@ export const useReviewStore = create<ReviewState>((set, get) => ({
   setCode: (code) => set({ currentCode: code }),
   setLanguage: (language) => set({ language }),
   setFileName: (fileName) => set({ fileName }),
+  setIsLiveReviewEnabled: (enabled) => set({ isLiveReviewEnabled: enabled }),
+  setSelectedProvider: (provider) => set({ selectedProvider: provider }),
 
   triggerReview: async (overrideProvider) => {
     const { currentCode, language, fileName } = get();
