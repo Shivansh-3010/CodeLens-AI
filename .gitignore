@@ -1,0 +1,76 @@
+# ----------------------------------------------------------------------
+# CodeLens AI - Root .gitignore
+# ----------------------------------------------------------------------
+
+# 1. OS & IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*.iml
+*.sublime-project
+*.sublime-workspace
+.metadata/
+
+# 2. Frontend (Node / Vite / React)
+frontend/node_modules/
+frontend/dist/
+frontend/.npm/
+frontend/coverage/
+frontend/.eslintcache
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+frontend/.env.local
+frontend/.env.development.local
+frontend/.env.test.local
+frontend/.env.production.local
+
+# 3. Backend (Java / Spring Boot / Maven)
+backend/target/
+backend/pom.xml.tag
+backend/pom.xml.releaseBackup
+backend/pom.xml.versionsBackup
+backend/pom.xml.next
+backend/release.properties
+backend/dependency-reduced-pom.xml
+backend/buildNumber.properties
+backend/.mvn/timing.properties
+backend/.mvn/wrapper/maven-wrapper.jar
+backend/logs/
+backend/*.log
+backend/.spring-boot-devtools.properties
+
+# 4. Docker & Infrastructure
+# Keep docker-compose.yml and Dockerfile, but ignore potential local env overrides
+.env
+*.env
+docker-compose.override.yml
+
+# 5. Project Uploads & Temporary Data
+# (If any uploads are temporarily stored locally before cloud sync/cleanup)
+backend/uploads/
+backend/tmp/
+*.zip
+*.jar
+*.tar.gz
+*.class
+
+
+# Environment files
+backend/.env
+frontend/.env
+
+# Java
+backend/.classpath
+backend/.project
+backend/.settings/
+
+# VS Code
+.history/
+
+# Mac/Linux
+.AppleDouble
+.LSOverride

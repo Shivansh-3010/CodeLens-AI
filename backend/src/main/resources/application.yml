@@ -1,0 +1,52 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: codelens-backend
+  datasource:
+    url: jdbc:h2:mem:codelens_db;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.postgresql.Driver
+    username: sa
+    password: password
+  h2:
+    console:
+      enabled: false
+      path: /h2-console
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2000ms
+
+codelens:
+  jwt:
+    secret: ${JWT_SECRET:8a9f3b2c1d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a}
+    expiration-ms: 86400000 # 24 hours
+  ai:
+    default-provider: ${DEFAULT_AI_PROVIDER:OLLAMA}
+    system-keys:
+      openai: ${SYSTEM_OPENAI_KEY:}
+      gemini: ${SYSTEM_GEMINI_KEY:}
+      claude: ${SYSTEM_CLAUDE_KEY:}
+      ollama-url: ${SYSTEM_OLLAMA_URL:http://host.docker.internal:11434}
+    quotas:
+      regular-user:
+        max-file-size-bytes: 52428800 # 50 MB
+        max-files-count: 500
+      admin-user:
+        max-file-size-bytes: -1 # Unlimited
+        max-files-count: -1 # Unlimited
+
+logging:
+  level:
+    com.codelens: DEBUG
+    org.springframework.security: INFO

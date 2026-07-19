@@ -1,0 +1,84 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database for users, review sessions, scores, and saved snippets
+  postgres:
+    image: postgres:16-alpine
+    container_name: codelens-postgres
+    restart: always
+    environment:
+      POSTGRES_DB: codelens_db
+      POSTGRES_USER: codelens_user
+      POSTGRES_PASSWORD: codelens_secure_password_2026
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U codelens_user -d codelens_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Redis Cache for rate limiting, distributed session caching, and AI response deduplication
+  redis:
+    image: redis:7-alpine
+    container_name: codelens-redis
+    restart: always
+    ports:
+      - "6380:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # Spring Boot Java 21 Backend Engine
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: codelens-backend
+    restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/codelens_db
+      SPRING_DATASOURCE_USERNAME: codelens_user
+      SPRING_DATASOURCE_PASSWORD: codelens_secure_password_2026
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      CODELENS_JWT_SECRET: c2VjcmV0LWtleS1mb3ItY29kZWxlbnMtYWktcGxhdGZvcm0tMjAyNi1zdXBlci1zZWN1cmUtbG9uZy1rZXk=
+      CODELENS_UPLOAD_MAX_SIZE_MB: 50
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # React + Vite TypeScript Frontend served via optimized Nginx
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: codelens-frontend
+    restart: always
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+      - "3000:80"
+    environment:
+      - VITE_API_BASE_URL=/api
+
+volumes:
+  postgres_data:
+  redis_data:
