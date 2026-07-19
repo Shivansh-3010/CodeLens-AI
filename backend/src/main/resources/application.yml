@@ -5,14 +5,10 @@ spring:
   application:
     name: codelens-backend
   datasource:
-    url: jdbc:h2:mem:codelens_db;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5433/codelens_db}
+    username: ${SPRING_DATASOURCE_USERNAME:codelens_user}
+    password: ${SPRING_DATASOURCE_PASSWORD:codelens_secure_password_2026}
     driver-class-name: org.postgresql.Driver
-    username: sa
-    password: password
-  h2:
-    console:
-      enabled: false
-      path: /h2-console
   jpa:
     database-platform: org.hibernate.dialect.PostgreSQLDialect
     hibernate:
@@ -45,6 +41,12 @@ codelens:
       admin-user:
         max-file-size-bytes: -1 # Unlimited
         max-files-count: -1 # Unlimited
+  bootstrap:
+    admin:
+      enabled: true
+      username: Shivansh
+      email: shivanshdeshwal55555@gmail.com
+      password: ${CODELENS_ADMIN_PASSWORD:change_me}
 
 logging:
   level:

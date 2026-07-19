@@ -90,29 +90,27 @@ public class OllamaService implements AIService {
     }
 
     private String generateMockReviewJson() {
-        return """
-                {
-                  "summary": "Local Ollama instance was not reachable at the configured URL, so CodeLens AI generated a static architectural assessment. Ensure Ollama is running (`ollama serve`) and has `codellama` or `llama3` downloaded.",
-                  "scores": {
-                    "overallScore": 82,
-                    "securityScore": 85,
-                    "performanceScore": 78,
-                    "cleanCodeScore": 84,
-                    "designPatternScore": 80
-                  },
-                  "issues": [
-                    {
-                      "category": "ARCHITECTURE",
-                      "severity": "MEDIUM",
-                      "title": "Local AI Model Unreachable (Ollama)",
-                      "description": "Could not connect to http://localhost:11434. Please verify Ollama is running locally for full offline review.",
-                      "startLine": 1,
-                      "endLine": 1,
-                      "suggestedFix": "Run `ollama serve` and `ollama run codellama:latest` in your local terminal.",
-                      "explanation": "Ollama allows 100% free offline code reviews on your personal hardware."
-                    }
-                  ]
-                }
-                """;
+        return "{\n" +
+                "  \"summary\": \"Local Ollama instance was not reachable at the configured URL, so CodeLens AI generated a static architectural assessment. Ensure Ollama is running (`ollama serve`) and has `codellama` or `llama3` downloaded.\",\n" +
+                "  \"scores\": {\n" +
+                "    \"overallScore\": 82,\n" +
+                "    \"securityScore\": 85,\n" +
+                "    \"performanceScore\": 78,\n" +
+                "    \"cleanCodeScore\": 84,\n" +
+                "    \"designPatternScore\": 80\n" +
+                "  },\n" +
+                "  \"issues\": [\n" +
+                "    {\n" +
+                "      \"category\": \"ARCHITECTURE\",\n" +
+                "      \"severity\": \"MEDIUM\",\n" +
+                "      \"title\": \"Local AI Model Unreachable (Ollama)\",\n" +
+                "      \"description\": \"Could not connect to http://localhost:11434. Please verify Ollama is running locally for full offline review.\",\n" +
+                "      \"startLine\": 1,\n" +
+                "      \"endLine\": 1,\n" +
+                "      \"suggestedFix\": \"Run `ollama serve` and `ollama run codellama:latest` in your local terminal.\",\n" +
+                "      \"explanation\": \"Ollama allows 100% free offline code reviews on your personal hardware.\"\n" +
+                "    }\n" +
+                "  ]\n" +
+                "}\n";
     }
 }

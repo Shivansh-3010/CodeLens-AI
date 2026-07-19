@@ -57,12 +57,6 @@
 			<scope>runtime</scope>
 		</dependency>
 
-		<!-- H2 for local dev/testing fallback -->
-		<dependency>
-			<groupId>com.h2database</groupId>
-			<artifactId>h2</artifactId>
-			<scope>runtime</scope>
-		</dependency>
 
 		<!-- JWT Support -->
 		<dependency>

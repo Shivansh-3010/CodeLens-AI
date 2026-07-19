@@ -32,7 +32,7 @@ public class AuthService {
             throw new ApiException("Email is already registered", HttpStatus.CONFLICT);
         }
 
-        Role role = userRepository.count() == 0 ? Role.ADMIN : Role.USER;
+        Role role = Role.USER;
 
         User user = User.builder()
                 .username(request.getUsername())
