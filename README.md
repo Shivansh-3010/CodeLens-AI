@@ -8,7 +8,7 @@ Instead of being a simple chatbot wrapper, CodeLens AI provides a native IDE exp
 
 ## ✨ Key Features
 
-- **Bring-Your-Own-Key (BYOK) & System Defaults**: Run free, unlimited reviews locally using **Ollama**, or leverage cloud models via personal/system-wide API keys. Supports **OpenAI (GPT-4o)**, **Google Gemini (1.5 Pro)**, **Anthropic Claude (3.5 Sonnet)**, and **Ollama**.
+- **Bring-Your-Own-Key (BYOK) & System Defaults**: Run free, unlimited reviews locally using **Ollama**, or leverage cloud models via personal/system-wide API keys. Supports **OpenAI (GPT-4o)**, **Google Gemini (2.5 Flash)**, **Anthropic Claude (3.5 Sonnet)**, and **Ollama**.
 - **Interactive Online IDE**: Native integration with Monaco Editor provides a rich code review environment.
 - **AI Auto-Fix & Diff Viewer**: Accept AI-suggested refactors directly into your codebase with one-click inline diff merging.
 - **Deep Security & Clean Code Audits**: Identifies SQL injection, OWASP Top 10 vulnerabilities, SOLID violations, and suggests design patterns.

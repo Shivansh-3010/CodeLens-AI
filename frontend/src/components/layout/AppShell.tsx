@@ -234,7 +234,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, activeTab, onSelec
                 >
                   <option value="OLLAMA">Ollama (Local & Free)</option>
                   <option value="OPENAI">OpenAI (GPT-4o / GPT-4)</option>
-                  <option value="GEMINI">Google Gemini (3.1 Pro / 1.5 Pro)</option>
+                  <option value="GEMINI">Google Gemini (2.5 Flash)</option>
                   <option value="CLAUDE">Anthropic Claude (3.5 Sonnet / Opus)</option>
                 </select>
               </div>

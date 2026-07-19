@@ -20,7 +20,7 @@ public class PromptBuilder {
         - Do NOT use triple backticks.
         - Do NOT write any text before or after the JSON.
         - Output must be valid RFC-8259 JSON.
-        - Escape every quotation mark inside code as \\\\"
+        - Escape every quotation mark inside code properly for JSON.
         - Do NOT include comments.
         - Do NOT include trailing commas.
 
