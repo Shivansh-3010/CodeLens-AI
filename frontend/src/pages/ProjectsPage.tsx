@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuthStore } from '../store/authStore';
-import { FolderGit2, UploadCloud, CheckCircle2, FileCode, ShieldAlert, Cpu, History, AlertTriangle, Play } from 'lucide-react';
+import { FolderGit2, UploadCloud, CheckCircle2, FileCode, ShieldAlert, Cpu, History, AlertTriangle, Play, GitBranch, Key } from 'lucide-react';
 import { projectApi, type ProjectUploadResponse } from '../api/project';
 import { ProjectReportModal } from '../components/project/ProjectReportModal';
 
@@ -11,6 +11,9 @@ export const ProjectsPage: React.FC = () => {
   const [selectedProvider, setSelectedProvider] = useState<string>('OLLAMA');
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [uploadMode, setUploadMode] = useState<'ZIP' | 'GITHUB'>('ZIP');
+  const [githubUrl, setGithubUrl] = useState('');
+  const [githubToken, setGithubToken] = useState('');
   
   const [history, setHistory] = useState<ProjectUploadResponse[]>([]);
   const [activeReport, setActiveReport] = useState<ProjectUploadResponse | null>(null);
@@ -80,6 +83,28 @@ export const ProjectsPage: React.FC = () => {
     }
   };
 
+  const handleStartGithubReview = async () => {
+    if (!githubUrl) return;
+    setIsUploading(true);
+    setUploadError(null);
+
+    try {
+      const res = await projectApi.scanGithubRepo(githubUrl, githubToken, selectedProvider);
+      if (res.success && res.data) {
+        setActiveReport(res.data);
+        fetchHistory();
+        setGithubUrl('');
+        setGithubToken('');
+      } else {
+        setUploadError('Failed to complete project review.');
+      }
+    } catch (err: any) {
+      setUploadError(err.message || 'Error processing GitHub repository.');
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
   return (
     <div className="flex-1 flex flex-col space-y-6 overflow-y-auto max-w-5xl mx-auto w-full p-6">
       {/* Header */}
@@ -126,8 +151,35 @@ export const ProjectsPage: React.FC = () => {
         </div>
       )}
 
-      {/* Drag & Drop Zone */}
-      <div
+      {/* Mode Toggle */}
+      <div className="flex items-center space-x-4 border-b border-border mb-4">
+        <button
+          onClick={() => setUploadMode('ZIP')}
+          className={`pb-2 px-1 text-sm font-medium transition-colors ${
+            uploadMode === 'ZIP' ? 'border-b-2 border-accent-blue text-accent-blue' : 'text-secondary hover:text-primary'
+          }`}
+        >
+          <div className="flex items-center space-x-2">
+            <UploadCloud className="w-4 h-4" />
+            <span>Upload ZIP</span>
+          </div>
+        </button>
+        <button
+          onClick={() => setUploadMode('GITHUB')}
+          className={`pb-2 px-1 text-sm font-medium transition-colors ${
+            uploadMode === 'GITHUB' ? 'border-b-2 border-accent-blue text-accent-blue' : 'text-secondary hover:text-primary'
+          }`}
+        >
+          <div className="flex items-center space-x-2">
+            <GitBranch className="w-4 h-4" />
+            <span>GitHub Repository</span>
+          </div>
+        </button>
+      </div>
+
+      {uploadMode === 'ZIP' ? (
+        <>
+          <div
         onDragEnter={handleDrag}
         onDragLeave={handleDrag}
         onDragOver={handleDrag}
@@ -178,25 +230,79 @@ export const ProjectsPage: React.FC = () => {
         </label>
       </div>
 
-      {selectedFile && (
-        <div className="flex justify-end">
-          <button
-            onClick={handleStartReview}
-            disabled={isUploading}
-            className="px-6 py-2.5 bg-status-success hover:bg-status-success/90 disabled:opacity-50 text-white font-bold rounded-lg text-xs shadow-lg flex items-center space-x-2 transition-all cursor-pointer"
-          >
-            {isUploading ? (
-              <>
-                <Cpu className="w-4 h-4 animate-spin" />
-                <span>Extracting & Auditing Multi-File Architecture...</span>
-              </>
-            ) : (
-              <>
-                <Play className="w-4 h-4 fill-current" />
-                <span>Start Holistic Project Review Now</span>
-              </>
-            )}
-          </button>
+        {selectedFile && (
+          <div className="flex justify-end">
+            <button
+              onClick={handleStartReview}
+              disabled={isUploading}
+              className="px-6 py-2.5 bg-status-success hover:bg-status-success/90 disabled:opacity-50 text-white font-bold rounded-lg text-xs shadow-lg flex items-center space-x-2 transition-all cursor-pointer"
+            >
+              {isUploading ? (
+                <>
+                  <Cpu className="w-4 h-4 animate-spin" />
+                  <span>Extracting & Auditing Multi-File Architecture...</span>
+                </>
+              ) : (
+                <>
+                  <Play className="w-4 h-4 fill-current" />
+                  <span>Start Holistic Project Review Now</span>
+                </>
+              )}
+            </button>
+          </div>
+        )}
+        </>
+      ) : (
+        <div className="p-6 bg-surface-elevated border border-border rounded-xl space-y-5">
+          <div>
+            <label className="block text-sm font-semibold text-primary mb-1">GitHub Repository URL</label>
+            <div className="relative">
+              <GitBranch className="absolute left-3 top-2.5 w-5 h-5 text-secondary" />
+              <input
+                type="text"
+                value={githubUrl}
+                onChange={(e) => setGithubUrl(e.target.value)}
+                placeholder="https://github.com/facebook/react"
+                className="w-full pl-10 pr-4 py-2.5 bg-background border border-border rounded-lg text-primary text-sm focus:outline-none focus:border-accent-blue"
+              />
+            </div>
+            <p className="text-xs text-secondary mt-1">Enter a public or private GitHub repository URL. It will scan the default branch.</p>
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-primary mb-1">Personal Access Token (Optional)</label>
+            <div className="relative">
+              <Key className="absolute left-3 top-2.5 w-5 h-5 text-secondary" />
+              <input
+                type="password"
+                value={githubToken}
+                onChange={(e) => setGithubToken(e.target.value)}
+                placeholder="ghp_xxxxxxxxxxxxxxxxxxxx"
+                className="w-full pl-10 pr-4 py-2.5 bg-background border border-border rounded-lg text-primary text-sm focus:outline-none focus:border-accent-blue"
+              />
+            </div>
+            <p className="text-xs text-secondary mt-1">Required ONLY for private repositories. We do not store this token.</p>
+          </div>
+
+          <div className="flex justify-end pt-2">
+            <button
+              onClick={handleStartGithubReview}
+              disabled={isUploading || !githubUrl}
+              className="px-6 py-2.5 bg-accent-blue hover:bg-accent-blue/90 disabled:opacity-50 text-white font-bold rounded-lg text-xs shadow-lg flex items-center space-x-2 transition-all cursor-pointer"
+            >
+              {isUploading ? (
+                <>
+                  <Cpu className="w-4 h-4 animate-spin" />
+                  <span>Downloading & Auditing Repository...</span>
+                </>
+              ) : (
+                <>
+                  <GitBranch className="w-4 h-4 fill-current" />
+                  <span>Scan GitHub Repository</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
       )}
 

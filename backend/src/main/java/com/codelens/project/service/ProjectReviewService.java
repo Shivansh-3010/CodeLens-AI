@@ -36,8 +36,12 @@ public class ProjectReviewService {
     @Transactional
     public ProjectUploadResponse reviewProject(MultipartFile file, String providerOverride, User user) {
         log.info("Starting project upload and review for user {}, provider override: {}", user != null ? user.getUsername() : "anon", providerOverride);
-
         ZipProjectService.ExtractedProject project = zipProjectService.extractAndFilter(file, user);
+        return reviewExtractedProject(project, providerOverride, user);
+    }
+
+    @Transactional
+    public ProjectUploadResponse reviewExtractedProject(ZipProjectService.ExtractedProject project, String providerOverride, User user) {
         Map<String, String> sourceFiles = project.getSourceFiles();
 
         List<ProjectFileReviewDto> fileReviews = new ArrayList<>();

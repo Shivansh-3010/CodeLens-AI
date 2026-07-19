@@ -46,20 +46,25 @@ public class ZipProjectService {
         if (zipFile == null || zipFile.isEmpty()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Uploaded ZIP file is empty");
         }
+        try {
+            return extractAndFilter(zipFile.getInputStream(), zipFile.getSize(), zipFile.getOriginalFilename(), user);
+        } catch (Exception e) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Failed to read ZIP file: " + e.getMessage());
+        }
+    }
 
+    public ExtractedProject extractAndFilter(InputStream is, long sizeBytes, String originalFilename, User user) {
         boolean isAdmin = user != null && user.getRole() == Role.ADMIN;
-        if (!isAdmin && zipFile.getSize() > USER_MAX_SIZE_BYTES) {
+        if (!isAdmin && sizeBytes > USER_MAX_SIZE_BYTES) {
             throw new ApiException(HttpStatus.PAYLOAD_TOO_LARGE, "Project ZIP exceeds 50MB limit for standard users. Admins have unlimited quota.");
         }
 
         Map<String, String> sourceFiles = new LinkedHashMap<>();
         StringBuilder dependencyNotes = new StringBuilder();
-        String originalFilename = zipFile.getOriginalFilename();
         String projectName = originalFilename != null && originalFilename.endsWith(".zip") ?
                 originalFilename.substring(0, originalFilename.length() - 4) : "UploadedProject";
 
-        try (InputStream is = zipFile.getInputStream();
-             ZipInputStream zis = new ZipInputStream(is)) {
+        try (ZipInputStream zis = new ZipInputStream(is)) {
 
             ZipEntry entry;
             int fileCount = 0;

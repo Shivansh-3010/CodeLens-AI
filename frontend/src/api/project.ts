@@ -31,4 +31,7 @@ export const projectApi = {
 
   getHistory: () =>
     apiClient.get<any, { success: boolean; data: ProjectUploadResponse[] }>('/project/history'),
+
+  scanGithubRepo: (repoUrl: string, githubToken: string, provider: string) =>
+    apiClient.post<any, { success: boolean; data: ProjectUploadResponse }>('/project/github', { repoUrl, githubToken, provider }),
 };
