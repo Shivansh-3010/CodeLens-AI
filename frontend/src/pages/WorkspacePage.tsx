@@ -119,7 +119,7 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = () => {
             >
               <option value="OLLAMA">Ollama (Local Free)</option>
               <option value="OPENAI">OpenAI GPT-4o</option>
-              <option value="GEMINI">Google Gemini 2.5 Flash</option>
+              <option value="GEMINI">Google Gemini 3.1 Flash</option>
               <option value="CLAUDE">Anthropic Claude 3.5</option>
             </select>
           </div>
